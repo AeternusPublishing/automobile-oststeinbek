@@ -165,8 +165,10 @@ const vehicles = ads.map((ad) => {
     title = `${titleCase(make)} ${title}`;
   }
 
+  const adId = pick(ad, "mobileAdId", "mobile-ad-id", "id");
+  const override = overrides[adId];
   const reg = pick(ad, "firstRegistration", "first-registration");
-  const firstReg = /^\d{6}/.test(reg) ? `${reg.slice(4, 6)}/${reg.slice(0, 4)}` : "";
+  const firstReg = override?.firstRegistration ?? (/^\d{6}/.test(reg) ? `${reg.slice(4, 6)}/${reg.slice(0, 4)}` : "");
   const kmNum = parseFloat(pick(ad, "mileage"));
   const km = Number.isFinite(kmNum) ? kmNum.toLocaleString("de-DE") + " km" : "";
   const kw = parseFloat(pick(ad, "power"));
@@ -189,6 +191,7 @@ const vehicles = ads.map((ad) => {
   const ccm = parseFloat(pick(ad, "cubicCapacity"));
   const specs = [
     ["Erstzulassung", firstReg],
+    ["Fahrgestellnummer", override?.vin],
     ["Kilometerstand", km],
     ["Leistung", ps ? `${Math.round(kw)} kW (${ps} PS)` : ""],
     ["Hubraum", Number.isFinite(ccm) && ccm > 0 ? `${ccm.toLocaleString("de-DE")} cm³` : ""],
@@ -215,7 +218,6 @@ const vehicles = ads.map((ad) => {
   features.sort((a, b) => a.localeCompare(b, "de"));
 
   // Beschreibungstext des Inserats (falls vorhanden)
-  const adId = pick(ad, "mobileAdId", "mobile-ad-id", "id");
   const description = cleanDesc(pick(ad, "description", "enrichedDescription", "plainDescription"));
   const previous = existing.find((e) => e.id === adId);
   const kept = keepFor(title);
